@@ -83,7 +83,10 @@ dialog{background:var(--panel);color:var(--texto);border:1px solid var(--linea);
 dialog::backdrop{background:#0b0e10b3}
 dialog h2{font-size:18px;margin-bottom:8px}
 dialog p,dialog ol{color:var(--suave);margin:0 0 12px}
-dialog ol{padding-left:20px}
+dialog ol,dialog ul{padding-left:20px}
+dialog ul{color:var(--suave);margin:0 0 12px}
+dialog li{margin-bottom:5px}
+dialog b{color:var(--texto);font-weight:600}
 dialog input{width:100%;background:var(--fondo);border:1px solid #58656d;border-radius:8px;padding:9px 11px;margin:4px 0 16px}
 dialog .fin{display:flex;gap:10px;justify-content:flex-end}
 @media (max-width:760px){
@@ -113,6 +116,7 @@ dialog .fin{display:flex;gap:10px;justify-content:flex-end}
     <div class="datos"><p id="mensaje" role="status"></p><p id="placa">Buscando placa de video</p></div>
     <button class="enlace" id="nada">Destildar todo</button>
     <button class="enlace" id="editar-clave">Clave de MVSEP</button>
+    <button class="enlace" id="ver-modelos">Modelos</button>
     <select id="calidad" aria-label="Calidad"><option value="rapida">Rápida</option><option value="normal">Calidad normal</option><option value="maxima">Calidad máxima, más lenta</option></select>
     <select id="formato" aria-label="Formato"><option value="wav">WAV</option><option value="mp3">MP3</option></select>
     <button class="principal" id="separar" disabled>Separar</button>
@@ -133,6 +137,21 @@ dialog .fin{display:flex;gap:10px;justify-content:flex-end}
   <div id="pistas"></div>
   <details id="tiempos" hidden><summary>Tiempos por paso</summary><ul></ul></details>
 </section>
+<dialog id="modelos" aria-labelledby="modelos-t">
+  <h2 id="modelos-t">Modelos que usa la app</h2>
+  <p>La app es de código abierto (GPLv3). Los modelos los publicaron sus autores y cada uno tiene sus condiciones.</p>
+  <ul>
+    <li><b>BS-RoFormer SW</b> (versión de enerjazzer): instrumentos principales y segundas voces. Licencia desconocida.</li>
+    <li><b>Karaoke v1</b> (gilliaan): voz principal. CC BY-NC-SA 4.0, sin uso comercial.</li>
+    <li><b>MVSep Mega 53 Stems</b> (ZFTurbo / MVSEP): instrumentos específicos y detección.</li>
+    <li><b>DrumSep MDX23C</b> (aufr33 y jarredou): piezas de la batería. Sin licencia documentada.</li>
+    <li><b>Male/Female</b> (aufr33): voces femeninas y masculinas.</li>
+    <li><b>BandIt Plus</b> (publicado por ZFTurbo): diálogo, banda sonora y efectos.</li>
+    <li><b>MVSEP</b>, online: guitarra líder y rítmica.</li>
+  </ul>
+  <p>Detalle y enlaces en <a href="https://github.com/ariasjuanmk/AIStemsSeparator#modelos-que-usa" target="_blank" rel="noopener">GitHub</a>.</p>
+  <div class="fin"><button class="secundario" id="modelos-cerrar">Cerrar</button></div>
+</dialog>
 <dialog id="dialogo" aria-labelledby="dialogo-t">
   <form method="dialog" id="form-clave">
     <h2 id="dialogo-t">Guitarra líder y rítmica</h2>
@@ -226,6 +245,7 @@ addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('e
 // ---- clave de MVSEP
 function pedirClave(){$('clave').value='';$('clave').placeholder=ultimo?.clave?'Ya hay una guardada. Pegá otra para cambiarla':'';$('dialogo').showModal()}
 $('editar-clave').onclick=()=>{pendiente=null;pedirClave()};
+$('ver-modelos').onclick=()=>$('modelos').showModal();$('modelos-cerrar').onclick=()=>$('modelos').close();
 $('clave-no').onclick=()=>$('dialogo').close();
 $('form-clave').onsubmit=async()=>{
   const v=$('clave').value.trim();if(!v)return;

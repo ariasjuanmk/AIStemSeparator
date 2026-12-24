@@ -1,6 +1,6 @@
 # AI Stems Separator
 
-Separa canciones en stems con modelos abiertos, en tu propia placa NVIDIA. Aplicación para Windows y plugin VST3.
+Separa canciones en stems en tu propia placa NVIDIA. Aplicación gratuita y de código abierto para Windows, con plugin VST3.
 
 ## Instalar
 
@@ -41,10 +41,29 @@ El plugin usa el motor de la aplicación, así que necesita que esté instalada.
 
 Para compilar en Linux, seguí los pasos de `.github/workflows/instalador.yml`.
 
-## Componentes de terceros
+## Modelos que usa
 
-El código de los modelos es de [Music-Source-Separation-Training](https://github.com/ZFTurbo/Music-Source-Separation-Training). Los modelos se descargan de sus autores y cada uno tiene su licencia. El de karaoke, de gilliaan, es CC BY-NC-SA 4.0: **no permite uso comercial**.
+La app no incluye los modelos: los descarga de donde los publicaron sus autores. Son de descarga libre, pero **no todos son de código abierto**. Cada uno tiene sus propias condiciones, que la licencia de este proyecto no cambia.
 
-El plugin usa [JUCE](https://juce.com), con licencia GPLv3 o comercial.
+| Modelo | Para qué se usa | Autoría | Licencia de los pesos |
+|---|---|---|---|
+| [BS-RoFormer SW](https://huggingface.co/enerjazzer/BS-ROFO-SW-Fixed) | Voz, batería, bajo, guitarras, piano, otros y segundas voces | Autor original sin identificar; versión publicada por enerjazzer | Desconocida, según su página |
+| [Mel-Band RoFormer Karaoke v1](https://huggingface.co/gilliaan/Stem-Separation-Models) | Voz principal | gilliaan | CC BY-NC-SA 4.0: **sin uso comercial** |
+| [MVSep Mega 53 Stems](https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v1.0.21) | Instrumentos específicos y detección automática | ZFTurbo / MVSEP | Publicado en un repositorio MIT, sin licencia aparte para los pesos |
+| [DrumSep MDX23C](https://github.com/openmirlab/mdxnet-infer) | Bombo, caja, toms, hi-hat, ride y crash | aufr33 y jarredou | Sin licencia documentada |
+| [BS-RoFormer Male/Female](https://huggingface.co/Politrees/UVR_resources) | Voces femeninas y masculinas | aufr33 | Copia publicada como MIT por Politrees; sin confirmar con el autor |
+| [BandIt Plus](https://github.com/ZFTurbo/Music-Source-Separation-Training/blob/main/docs/pretrained_models.md) | Diálogo, banda sonora y efectos | Publicado por ZFTurbo | Publicado en un repositorio MIT, sin licencia aparte para los pesos |
 
-Guitarra líder y rítmica se separan en [MVSEP](https://mvsep.com) con tu propia clave. Esa pista sale de tu computadora.
+Guitarra líder y rítmica no usan un modelo local: se separan en [MVSEP](https://mvsep.com) con tu propia clave, y esa pista sale de tu computadora.
+
+Para uso comercial, consultá antes las condiciones de cada modelo con su autor.
+
+## Licencia
+
+El código de este proyecto es [GPLv3](LICENSE).
+
+Usa además:
+
+- [Music-Source-Separation-Training](https://github.com/ZFTurbo/Music-Source-Separation-Training), de Roman Solovyev (ZFTurbo), con licencia MIT: el código que ejecuta los modelos
+- [JUCE](https://juce.com) 7, con licencia GPLv3 en este proyecto: el plugin
+- [PyTorch](https://pytorch.org), [librosa](https://librosa.org) y [uv](https://github.com/astral-sh/uv)
