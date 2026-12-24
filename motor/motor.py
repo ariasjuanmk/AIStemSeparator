@@ -305,6 +305,7 @@ def separar(nombre, audio, quiero=None, fragmento=None, guia=None):
     revisar()
     tipo, ruta_config, ruta_pesos = archivos_de(nombre)
     Aviso.detalle("Cargando modelo")
+    comienzo = time.time()
     config = load_config(tipo, str(ruta_config))
     pesos = torch.load(ruta_pesos, map_location="cpu", weights_only=True)
     for clave in ("state", "state_dict", "model_state_dict"):
@@ -321,13 +322,13 @@ def separar(nombre, audio, quiero=None, fragmento=None, guia=None):
         config.inference.chunk_size = fragmento
 
     limitar_memoria()
-    torch.backends.cudnn.benchmark = True
     torch.backends.cuda.matmul.allow_tf32 = True
     dispositivo = "cuda:0" if torch.cuda.is_available() else "cpu"
     modelo = crear_modelo(tipo, config)
     modelo.load_state_dict(pesos)
     del pesos
     modelo = modelo.eval().to(dispositivo)
+    cargado = time.time()
     Aviso.detalle("Separando")
 
     try:
@@ -358,6 +359,8 @@ def separar(nombre, audio, quiero=None, fragmento=None, guia=None):
         del modelo
         gc.collect()
         torch.cuda.empty_cache()
+    print(f"  {nombre}: carga {cargado - comienzo:.1f} s, cálculo {time.time() - cargado:.1f} s, "
+          f"fragmentos de {config.inference.chunk_size / SR:.1f} s", flush=True)
     return dict(zip(prefer_target_instrument(config), salida))
 
 
