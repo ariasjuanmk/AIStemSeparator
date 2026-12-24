@@ -1,0 +1,10 @@
+__pycache__/
+modelos/
+Resultados/
+env/
+Music-Source-Separation-Training-*/
+clave_mvsep.txt
+_entrada*
+_mvsep*
+compilado/
+*.exe

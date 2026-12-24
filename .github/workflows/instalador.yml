@@ -1,0 +1,60 @@
+name: Instalador de Windows
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  armar:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64 nsis ninja-build libasound2-dev libx11-dev libxext-dev libxinerama-dev libxrandr-dev libxcursor-dev libfreetype-dev libfontconfig1-dev libcurl4-openssl-dev
+          pip download --no-deps --platform win_amd64 --only-binary=:all: -d uv uv
+          unzip -j uv/uv*.whl '*/uv.exe' -d uv
+      - name: Plugin
+        run: |
+          cmake -G Ninja -S plugin -B compilado -DCMAKE_TOOLCHAIN_FILE=$PWD/plugin/mingw/windows.cmake -DCMAKE_BUILD_TYPE=Release
+          cmake --build compilado --target AIStemsSeparator_VST3
+      - name: Instalador
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}; case "$VERSION" in [0-9]*.[0-9]*.[0-9]*) ;; *) VERSION=1.0.0 ;; esac
+          instalador/armar.sh "$PWD/compilado" "$PWD/uv/uv.exe" "$VERSION" "$PWD/AI_Stems_Separator_Instalador.exe"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: AI_Stems_Separator_Instalador.exe
+  probar:
+    needs: armar
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: instalador
+      - name: Instalar y validar el plugin
+        shell: pwsh
+        run: |
+          Start-Process -Wait .\AI_Stems_Separator_Instalador.exe -ArgumentList '/S'
+          $vst = 'C:\Program Files\Common Files\VST3\AI Stems Separator.vst3'
+          if (!(Test-Path $vst)) { throw 'No se instaló el plugin' }
+          if (!(Test-Path 'C:\Program Files\AI Stems Separator\AI Stems Separator.exe')) { throw 'No se instaló la aplicación' }
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pv.zip
+          Expand-Archive pv.zip pv
+          $p = Start-Process -Wait -PassThru -NoNewWindow .\pv\pluginval.exe -ArgumentList '--strictness-level 5 --validate-in-process --validate', "`"$vst`""
+          if ($p.ExitCode) { throw 'pluginval encontró problemas' }
+  publicar:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: probar
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: instalador
+      - run: gh release create "$GITHUB_REF_NAME" AI_Stems_Separator_Instalador.exe --repo "$GITHUB_REPOSITORY" --title "AI Stems Separator $GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
