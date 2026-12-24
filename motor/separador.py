@@ -56,6 +56,14 @@ def carpeta_nueva(nombre):
     return destino
 
 
+def leer_version():
+    archivo = BASE / "version.txt"
+    return archivo.read_text(encoding="utf-8").strip() if archivo.exists() else "desarrollo"
+
+
+VERSION = leer_version()      # se lee al encender: muestra la que está andando, no la recién instalada
+
+
 def leer_clave():
     return CLAVE.read_text(encoding="utf-8").strip() if CLAVE.exists() else ""
 
@@ -174,6 +182,7 @@ class Pedido(BaseHTTPRequestHandler):
                 copia = dict(estado)
             copia["reintento"] = motor.Pendiente.guitarras is not None and copia["fase"] != "trabajando"
             copia["clave"] = bool(leer_clave())
+            copia["version"] = VERSION
             copia["transcurrido"] = round(time.time() - copia["inicio"]) if copia["inicio"] else 0
             return self.responder(copia)
         if ruta.startswith("/audio/"):

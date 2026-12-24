@@ -113,7 +113,7 @@ dialog .fin{display:flex;gap:10px;justify-content:flex-end}
   <progress id="avance-d" max="1" value="0" aria-label="Avance de la detección" hidden></progress>
   <div id="familias"></div>
   <div class="pie">
-    <div class="datos"><p id="mensaje" role="status"></p><p id="placa">Buscando placa de video</p></div>
+    <div class="datos"><p id="mensaje" role="status"></p><p><span id="placa">Buscando placa de video</span><span id="version"></span></p></div>
     <button class="enlace" id="nada">Destildar todo</button>
     <button class="enlace" id="editar-clave">Clave de MVSEP</button>
     <button class="enlace" id="ver-modelos">Modelos</button>
@@ -367,6 +367,7 @@ function reiniciar(e){
 function mostrar(e){
   const antes=ultimo,nuevo=e.trabajo&&e.trabajo!==antes?.trabajo;ultimo=e;
   $('placa').textContent=e.placa===null?'Buscando placa de video':e.placa||'Sin placa NVIDIA: va a usar el procesador y puede tardar horas';
+  $('version').textContent=e.version?`. Versión ${e.version}`:'';
   if(nuevo){reiniciar(e);pantalla('mezcla')}
   if(antes?.fase==='detectando'&&e.fase==='libre'){
     if(e.detectados){marcar(e.detectados);decir('Tildé lo que se escucha en el tema. Revisalo antes de separar.')}

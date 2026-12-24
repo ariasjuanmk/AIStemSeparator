@@ -53,6 +53,10 @@ FunctionEnd
 Section "Aplicación (necesaria)" sec_app
   SectionIn RO
   SetShellVarContext all
+  ; El motor queda encendido un rato en segundo plano: si no se apaga, seguiría andando la versión anterior
+  DetailPrint "Cerrando el motor si está encendido"
+  nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-Process python -ErrorAction SilentlyContinue | Where-Object { $$_.Path -like '*\AIStemSeparator\*' -or $$_.Path -like '*\AIStemsSeparator\*' } | Stop-Process -Force"`
+  Pop $0
   ; Quita la versión que se llamaba en plural. Los modelos y los stems no se tocan
   !define VIEJO "AI Stems Separator"
   ReadRegStr $0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIStemsSeparator" "UninstallString"

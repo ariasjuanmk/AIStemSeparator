@@ -47,6 +47,12 @@ jobs:
       - name: Instalar y validar el plugin
         shell: pwsh
         run: |
+          # Simula el motor encendido: el instalador tiene que apagarlo, sin tocar otros Python
+          $datos = "$env:LOCALAPPDATA\AIStemSeparator\env"
+          python -m venv $datos
+          $motor = Start-Process -PassThru "$datos\Scripts\python.exe" -ArgumentList '-c "import time; time.sleep(600)"'
+          $ajeno = Start-Process -PassThru python -ArgumentList '-c "import time; time.sleep(600)"'
+          Start-Sleep 3
           # Simula una instalación con el nombre anterior, en plural: tiene que quitarla
           $viejo = 'AI Stems Separator'
           $rastros = "C:\Program Files\$viejo\motor", "C:\Program Files\Common Files\VST3\$viejo.vst3\Contents"
@@ -57,6 +63,11 @@ jobs:
           $vst = 'C:\Program Files\Common Files\VST3\AI Stem Separator.vst3'
           if (!(Test-Path $vst)) { throw 'No se instaló el plugin' }
           if (!(Test-Path 'C:\Program Files\AI Stem Separator\AI Stem Separator.exe')) { throw 'No se instaló la aplicación' }
+          Start-Sleep 2
+          if (!$motor.HasExited) { throw 'El instalador no apagó el motor' }
+          if ($ajeno.HasExited) { throw 'El instalador cerró un Python ajeno' }
+          Stop-Process $ajeno
+          if (!(Test-Path 'C:\Program Files\AI Stem Separator\motor\version.txt')) { throw 'Falta la versión' }
           if ((Test-Path "C:\Program Files\$viejo") -or (Test-Path "C:\Program Files\Common Files\VST3\$viejo.vst3") -or (Test-Path $clave)) { throw 'Quedaron restos de la versión anterior' }
           Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pv.zip
           Expand-Archive pv.zip pv
