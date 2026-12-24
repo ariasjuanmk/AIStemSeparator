@@ -36,6 +36,14 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: instalador
+      - uses: actions/checkout@v4
+        with:
+          path: codigo
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Manejo de archivos en Windows
+        run: python codigo/motor/pruebas.py
       - name: Instalar y validar el plugin
         shell: pwsh
         run: |

@@ -321,7 +321,7 @@ def main():
     threading.Thread(target=buscar_placa, daemon=True).start()
     if INSTALADO:
         threading.Thread(target=cerrar_si_nadie_usa, args=(servidor,), daemon=True).start()
-    print("Separador de stems en marcha.\nDejá esta ventana abierta mientras lo usás. Para salir, cerrala.")
+    print("AI Stem Separator en marcha.\nDejá esta ventana abierta mientras lo usás. Para salir, cerrala.")
     if "--sin-ventana" not in sys.argv:
         abrir_ventana()
     try:

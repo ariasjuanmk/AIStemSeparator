@@ -103,6 +103,18 @@ def abrir(url):
     return urllib.request.urlopen(pedido, timeout=60)
 
 
+def renombrar(origen, destino):
+    """En Windows el antivirus puede tener tomado un momento un archivo recién escrito."""
+    for intento in range(20):
+        try:
+            origen.replace(destino)
+            return
+        except PermissionError:
+            if intento == 19:
+                raise
+            time.sleep(0.5)
+
+
 def bajar(url, destino, sha256=None):
     """Baja un archivo una sola vez y comprueba que haya llegado entero."""
     if destino.exists():
@@ -115,9 +127,10 @@ def bajar(url, destino, sha256=None):
             Aviso.detalle(f"Copiando {destino.name} de la versión anterior")
             shutil.copyfile(previo, parcial)
             with open(parcial, "rb") as f:
-                if not sha256 or hashlib.file_digest(f, "sha256").hexdigest() == sha256:
-                    parcial.replace(destino)
-                    return destino
+                sirve = not sha256 or hashlib.file_digest(f, "sha256").hexdigest() == sha256
+            if sirve:      # con el archivo ya cerrado: Windows no deja renombrarlo abierto
+                renombrar(parcial, destino)
+                return destino
     resumen, hecho, comienzo = hashlib.sha256(), 0, time.time()
     with abrir(url) as r, open(parcial, "wb") as f:
         total = int(r.headers.get("Content-Length") or 0)
@@ -132,7 +145,7 @@ def bajar(url, destino, sha256=None):
         parcial.unlink()
         raise RuntimeError(f"La descarga de {destino.name} llegó dañada o cambió en el servidor. "
                            "Probá de nuevo.")
-    parcial.replace(destino)
+    renombrar(parcial, destino)
     Aviso.descarga += time.time() - comienzo
     return destino
 
