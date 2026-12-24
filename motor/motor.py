@@ -212,6 +212,55 @@ def limitar_memoria():
     torch.cuda.set_per_process_memory_fraction(min(parte, 1.0), 0)
 
 
+class Pesos:
+    """El modelo principal se usa dos veces por tema: se lee del disco una sola."""
+    guardados = {}
+
+
+class Lote:
+    """Cuántos fragmentos procesar juntos. Lo decide midiendo en la placa, con trabajo que igual hay que hacer.
+
+    Más memoria no siempre es más rápido: si la placa ya está al máximo, juntar fragmentos no ayuda.
+    """
+    elegidos = {}       # lo aprendido de cada modelo, para no medir de nuevo
+    ultimo = 1
+
+    def __init__(self, dispositivo, modelo):
+        self.modelo = modelo
+        self.actual = self.elegidos.get(modelo, 1)
+        self.midiendo = dispositivo.type == "cuda" and modelo not in self.elegidos
+        self.calentado = False
+        self.mejor = None       # (segundos por fragmento, cantidad)
+        self.tope = 8
+
+    def cuantos(self, quedan):
+        return min(self.actual, quedan)
+
+    def fijar(self, cantidad):
+        self.actual, self.midiendo = cantidad, False
+        self.elegidos[self.modelo] = cantidad
+
+    def no_entra(self, cantidad):
+        self.tope = max(1, cantidad // 2)
+        self.fijar(self.mejor[1] if self.mejor else self.tope)
+
+    def anotar(self, cantidad, segundos):
+        if not self.midiendo or cantidad != self.actual:
+            return
+        if not self.calentado:      # el primero de cada tamaño siempre es más lento
+            self.calentado = True
+            return
+        cada_uno = segundos / cantidad
+        if self.mejor and cada_uno > self.mejor[0] * 0.95:
+            self.fijar(self.mejor[1])
+            return
+        self.mejor = (cada_uno, cantidad)
+        if cantidad * 2 > self.tope:
+            self.fijar(cantidad)
+        else:
+            self.actual, self.calentado = cantidad * 2, False
+
+
 def recorrer(modelo, config, audio, avance, dispositivo, tipo, guia=None):
     """Pasa el audio por el modelo en fragmentos que se cruzan y los une con fundidos.
 
@@ -250,22 +299,49 @@ def recorrer(modelo, config, audio, avance, dispositivo, tipo, guia=None):
     while inicios[-1] + largo < n:
         inicios.append(inicios[-1] + salto)
     con_amp = dispositivo.type == "cuda" and config.training.get("use_amp", True)
+    activos = []
+    for k, i in enumerate(inicios):
+        v = ventana.clone()
+        if k == 0:
+            v[:fundido] = 1
+        if k == len(inicios) - 1:
+            v[-fundido:] = 1
+        m = min(largo, n - i)
+        peso[i:i + m] += v[:m]
+        if float(referencia[:, i:i + largo].abs().max()) > piso:
+            activos.append((i, m, v))
+
+    lote = Lote(dispositivo, (tipo, largo))
+    hechos = 0
     with torch.no_grad(), torch.autocast("cuda", dtype=get_amp_dtype(config), enabled=con_amp):
-        for k, i in enumerate(inicios):
+        while hechos < len(activos):
             revisar()
-            trozo = x[:, i:i + largo]
-            m = trozo.shape[1]
-            v = ventana.clone()
-            if k == 0:
-                v[:fundido] = 1
-            if k == len(inicios) - 1:
-                v[-fundido:] = 1
-            if float(referencia[:, i:i + largo].abs().max()) > piso:
-                trozo = pad(trozo, (0, largo - m), mode="reflect" if m > largo // 2 else "constant")
-                y = modelo(trozo[None].to(dispositivo))[0].float().to(suma_en)
-                total[..., i:i + m] += (y if y.ndim == 3 else y[None])[..., :m] * v[:m]
-            peso[i:i + m] += v[:m]
-            yield (k + 1) / len(inicios)
+            grupo = activos[hechos:hechos + lote.cuantos(len(activos) - hechos)]
+            trozos = torch.stack([pad(x[:, i:i + m], (0, largo - m), mode="reflect" if m > largo // 2 else "constant")
+                                  for i, m, _ in grupo])
+            comienzo = time.perf_counter()
+            sin_lugar = False
+            try:
+                y = modelo(trozos.to(dispositivo)).float().to(suma_en)
+                if dispositivo.type == "cuda":
+                    torch.cuda.synchronize()
+            except torch.cuda.OutOfMemoryError:
+                if len(grupo) == 1:
+                    raise
+                sin_lugar = True
+            if sin_lugar:       # fuera del except, para que se libere lo del intento fallido
+                lote.no_entra(len(grupo))
+                gc.collect()
+                torch.cuda.empty_cache()
+                continue
+            lote.anotar(len(grupo), time.perf_counter() - comienzo)
+            y = y if y.ndim == 4 else y[:, None]
+            for (i, m, v), una in zip(grupo, y):
+                total[..., i:i + m] += una[..., :m] * v[:m]
+            del y
+            hechos += len(grupo)
+            yield hechos / len(activos)
+    Lote.ultimo = lote.actual
     total /= peso
     yield total[..., margen:margen + audio.shape[1]].nan_to_num_(nan=0.0).cpu().numpy()
 
@@ -307,7 +383,11 @@ def separar(nombre, audio, quiero=None, fragmento=None, guia=None):
     Aviso.detalle("Cargando modelo")
     comienzo = time.time()
     config = load_config(tipo, str(ruta_config))
-    pesos = torch.load(ruta_pesos, map_location="cpu", weights_only=True)
+    pesos = Pesos.guardados.get(nombre)
+    if pesos is None:
+        pesos = torch.load(ruta_pesos, map_location="cpu", weights_only=True)
+        if nombre == "sw":
+            Pesos.guardados[nombre] = pesos
     for clave in ("state", "state_dict", "model_state_dict"):
         if clave in pesos:
             pesos = pesos[clave]
@@ -360,7 +440,7 @@ def separar(nombre, audio, quiero=None, fragmento=None, guia=None):
         gc.collect()
         torch.cuda.empty_cache()
     print(f"  {nombre}: carga {cargado - comienzo:.1f} s, cálculo {time.time() - cargado:.1f} s, "
-          f"fragmentos de {config.inference.chunk_size / SR:.1f} s", flush=True)
+          f"fragmentos de {config.inference.chunk_size / SR:.1f} s, de a {Lote.ultimo}", flush=True)
     return dict(zip(prefer_target_instrument(config), salida))
 
 
@@ -761,6 +841,7 @@ def procesar(ruta, elegidos, destino, formato="wav", clave_api="",
             finos[clave] = salida[nombre]
             guardar(clave, salida[nombre])
 
+    Pesos.guardados.clear()
     pasos = etapas_de(e, Aviso.rapida)
     for n, (paso, titulo) in enumerate(pasos):
         if al_empezar:
@@ -812,5 +893,6 @@ def procesar(ruta, elegidos, destino, formato="wav", clave_api="",
             if FINOS[clave][1] == OTROS and not any(a in finos for a in ancestros(clave)):
                 resto = resto - audio
         guardar("otros", resto)
+    Pesos.guardados.clear()
     if not hechos:
         raise RuntimeError("Ningún paso pudo terminar. El detalle está en la ventana negra.")
