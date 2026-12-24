@@ -55,7 +55,8 @@ Section "Aplicación (necesaria)" sec_app
   SetShellVarContext all
   ; El motor queda encendido un rato en segundo plano: si no se apaga, seguiría andando la versión anterior
   DetailPrint "Cerrando el motor si está encendido"
-  nsExec::Exec `"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-Process python -ErrorAction SilentlyContinue | Where-Object { $$_.Path -like '*\AIStemSeparator\*' -or $$_.Path -like '*\AIStemsSeparator\*' } | Stop-Process -Force"`
+  ; Sysnative: el instalador es de 32 bits, y el PowerShell de 32 no ve la ruta de los programas de 64
+  nsExec::Exec `"$WINDIR\Sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -Command "Get-Process python -ErrorAction SilentlyContinue | Where-Object { $$_.Path -like '*\AIStemSeparator\*' -or $$_.Path -like '*\AIStemsSeparator\*' } | Stop-Process -Force"`
   Pop $0
   ; Quita la versión que se llamaba en plural. Los modelos y los stems no se tocan
   !define VIEJO "AI Stems Separator"
