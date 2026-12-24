@@ -1,4 +1,4 @@
-# AI Stems Separator
+# AI Stem Separator
 
 [Español](README.es.md)
 
