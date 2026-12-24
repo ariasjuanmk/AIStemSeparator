@@ -10,7 +10,7 @@ The interface is currently in Spanish. Button names below are shown as they appe
 
 ## Installation
 
-1. Run `AI_Stems_Separator_Instalador.exe` with your DAW closed. While there is no published release, you can get it from the latest successful run in [Actions](https://github.com/ariasjuanmk/AIStemsSeparator/actions) (a GitHub account is required).
+1. Download `AI_Stems_Separator_Instalador.exe` from [Releases](https://github.com/ariasjuanmk/AIStemsSeparator/releases) and run it with your DAW closed.
 2. Open **AI Stems Separator**. The first launch downloads about 3 GB (Python and PyTorch). Models are downloaded as you use them.
 
 Requires 64-bit Windows. It also runs without an NVIDIA card, using the processor, but that can take hours.

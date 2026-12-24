@@ -6,7 +6,7 @@ Separa canciones en stems en tu propia placa NVIDIA. Aplicación gratuita y de c
 
 ## Instalar
 
-1. Bajá `AI_Stems_Separator_Instalador.exe` y ejecutalo con el DAW cerrado.
+1. Bajá `AI_Stems_Separator_Instalador.exe` de [Releases](https://github.com/ariasjuanmk/AIStemsSeparator/releases) y ejecutalo con el DAW cerrado.
 2. Abrí **AI Stems Separator**. La primera vez descarga unos 3 GB (Python y PyTorch). Los modelos se bajan a medida que los usás.
 
 Hace falta Windows de 64 bits. Sin placa NVIDIA funciona con el procesador, pero puede tardar horas.

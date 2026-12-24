@@ -52,9 +52,10 @@ jobs:
     needs: probar
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: instalador
-      - run: gh release create "$GITHUB_REF_NAME" AI_Stems_Separator_Instalador.exe --repo "$GITHUB_REPOSITORY" --title "AI Stems Separator $GITHUB_REF_NAME"
+      - run: gh release create "$GITHUB_REF_NAME" AI_Stems_Separator_Instalador.exe --repo "$GITHUB_REPOSITORY" --title "AI Stems Separator $GITHUB_REF_NAME" --prerelease --notes-file instalador/NOTAS.md
         env:
           GH_TOKEN: ${{ github.token }}
