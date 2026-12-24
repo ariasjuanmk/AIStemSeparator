@@ -1,69 +1,81 @@
 # AI Stems Separator
 
-Separa canciones en stems en tu propia placa NVIDIA. Aplicación gratuita y de código abierto para Windows, con plugin VST3.
+[Español](README.es.md)
 
-## Instalar
+Separate songs into stems on your own NVIDIA graphics card. A free, open-source Windows application with a VST3 plugin.
 
-1. Bajá `AI_Stems_Separator_Instalador.exe` y ejecutalo con el DAW cerrado.
-2. Abrí **AI Stems Separator**. La primera vez descarga unos 3 GB (Python y PyTorch). Los modelos se bajan a medida que los usás.
+It can extract lead and backing vocals, individual drum pieces, bass, guitars, piano, strings, winds and many other instruments. It can also split film audio into dialogue, music and effects.
 
-Hace falta Windows de 64 bits. Sin placa NVIDIA funciona con el procesador, pero puede tardar horas.
+The interface is currently in Spanish. Button names below are shown as they appear in the app.
 
-## Plugin VST3
+## Installation
 
-Ponelo como efecto en una pista. No cambia el sonido.
+1. Run `AI_Stems_Separator_Instalador.exe` with your DAW closed. While there is no published release, you can get it from the latest successful run in [Actions](https://github.com/ariasjuanmk/AIStemsSeparator/actions) (a GitHub account is required).
+2. Open **AI Stems Separator**. The first launch downloads about 3 GB (Python and PyTorch). Models are downloaded as you use them.
 
-1. Si dice "Motor apagado", tocá **Encender motor**.
-2. Arrastrá un audio, elegí un archivo o tocá **Grabar pista** y dale play en el DAW.
-3. Elegí los stems y tocá **Separar**.
-4. Arrastrá cada resultado a una pista del DAW.
+Requires 64-bit Windows. It also runs without an NVIDIA card, using the processor, but that can take hours.
 
-El plugin usa el motor de la aplicación, así que necesita que esté instalada.
+The installer is not digitally signed yet, so Windows may show a warning.
 
-## Calidad
+## VST3 plugin
 
-| Modo | Qué hace |
+Insert it as an effect on a track. It does not change the sound.
+
+1. If it says "Motor apagado" (engine off), click **Encender motor** (start engine).
+2. Drop in an audio file, choose one with **Elegir archivo**, or click **Grabar pista** (record track) and press play in your DAW.
+3. Pick the stems and click **Separar** (separate).
+4. Drag each result onto a track in your DAW.
+
+The plugin uses the application's engine, so the application must be installed.
+
+## Quality modes
+
+| Mode | What it does |
 |---|---|
-| Rápida | Menos superposición, segundas voces por resta y una sola pasada para los instrumentos finos |
-| Normal | Recomendada |
-| Máxima | Dos pasadas promediadas. Mucho más lenta y la mejora es chica |
+| Rápida (fast) | Less overlap, backing vocals by subtraction and a single pass for specific instruments |
+| Normal | Recommended |
+| Máxima (maximum) | Two averaged passes. Much slower, for a small improvement |
 
-## Dónde queda cada cosa
+## Where files are stored
 
-- Stems: `Música\AI Stems Separator`
-- Modelos, motor y registro de errores: `%LOCALAPPDATA%\AIStemsSeparator`
+- Stems: `Music\AI Stems Separator`
+- Models, engine and error log: `%LOCALAPPDATA%\AIStemsSeparator`
 
-## Carpetas del proyecto
+## Privacy
 
-- `motor/`: separación, servidor local e interfaz
-- `plugin/`: plugin VST3 (JUCE 7.0.12)
-- `instalador/`: lanzador, preparación e instalador (NSIS)
+Audio is processed on your computer. The only exception is lead and rhythm guitar separation, which is optional: it uploads the guitar track to [MVSEP](https://mvsep.com) using your own API key.
 
-Para compilar en Linux, seguí los pasos de `.github/workflows/instalador.yml`.
+The application connects to the internet to download its components and models.
 
-## Modelos que usa
+## Models
 
-La app no incluye los modelos: los descarga de donde los publicaron sus autores. Son de descarga libre, pero **no todos son de código abierto**. Cada uno tiene sus propias condiciones, que la licencia de este proyecto no cambia.
+The models are not included in the application. They are downloaded from where they were published. They are free to download, but **not all of them are open source**. Each has its own terms, which this project's license does not change.
 
-| Modelo | Para qué se usa | Autoría | Licencia de los pesos |
+| Model | Used for | Author | Weights license |
 |---|---|---|---|
-| [BS-RoFormer SW](https://huggingface.co/enerjazzer/BS-ROFO-SW-Fixed) | Voz, batería, bajo, guitarras, piano, otros y segundas voces | Autor original sin identificar; versión publicada por enerjazzer | Desconocida, según su página |
-| [Mel-Band RoFormer Karaoke v1](https://huggingface.co/gilliaan/Stem-Separation-Models) | Voz principal | gilliaan | CC BY-NC-SA 4.0: **sin uso comercial** |
-| [MVSep Mega 53 Stems](https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v1.0.21) | Instrumentos específicos y detección automática | ZFTurbo / MVSEP | Publicado en un repositorio MIT, sin licencia aparte para los pesos |
-| [DrumSep MDX23C](https://github.com/openmirlab/mdxnet-infer) | Bombo, caja, toms, hi-hat, ride y crash | aufr33 y jarredou | Sin licencia documentada |
-| [BS-RoFormer Male/Female](https://huggingface.co/Politrees/UVR_resources) | Voces femeninas y masculinas | aufr33 | Copia publicada como MIT por Politrees; sin confirmar con el autor |
-| [BandIt Plus](https://github.com/ZFTurbo/Music-Source-Separation-Training/blob/main/docs/pretrained_models.md) | Diálogo, banda sonora y efectos | Publicado por ZFTurbo | Publicado en un repositorio MIT, sin licencia aparte para los pesos |
+| [BS-RoFormer SW](https://huggingface.co/enerjazzer/BS-ROFO-SW-Fixed) | Vocals, drums, bass, guitars, piano, other and backing vocals | Original author not identified; version published by enerjazzer | Unknown, according to its page |
+| [Mel-Band RoFormer Karaoke v1](https://huggingface.co/gilliaan/Stem-Separation-Models) | Lead vocals | gilliaan | CC BY-NC-SA 4.0: **no commercial use** |
+| [MVSep Mega 53 Stems](https://github.com/ZFTurbo/Music-Source-Separation-Training/releases/tag/v1.0.21) | Specific instruments and automatic detection | ZFTurbo / MVSEP | Published in an MIT repository, with no separate license for the weights |
+| [DrumSep MDX23C](https://github.com/openmirlab/mdxnet-infer) | Kick, snare, toms, hi-hat, ride and crash | aufr33 and jarredou | No documented license |
+| [BS-RoFormer Male/Female](https://huggingface.co/Politrees/UVR_resources) | Female and male vocals | aufr33 | Copy published as MIT by Politrees; not confirmed with the author |
+| [BandIt Plus](https://github.com/ZFTurbo/Music-Source-Separation-Training/blob/main/docs/pretrained_models.md) | Dialogue, music and effects | Published by ZFTurbo | Published in an MIT repository, with no separate license for the weights |
 
-Guitarra líder y rítmica no usan un modelo local: se separan en [MVSEP](https://mvsep.com) con tu propia clave, y esa pista sale de tu computadora.
+For commercial use, check each model's terms with its author first.
 
-Para uso comercial, consultá antes las condiciones de cada modelo con su autor.
+## Project layout
 
-## Licencia
+- `motor/`: separation engine, local server and interface
+- `plugin/`: VST3 plugin (JUCE 7.0.12)
+- `instalador/`: launcher, first-run setup and installer (NSIS)
 
-El código de este proyecto es [GPLv3](LICENSE).
+To build it on Linux, follow the steps in `.github/workflows/instalador.yml`. Every build is installed on a Windows runner, where the plugin is checked with [pluginval](https://github.com/Tracktion/pluginval).
 
-Usa además:
+## License
 
-- [Music-Source-Separation-Training](https://github.com/ZFTurbo/Music-Source-Separation-Training), de Roman Solovyev (ZFTurbo), con licencia MIT: el código que ejecuta los modelos
-- [JUCE](https://juce.com) 7, con licencia GPLv3 en este proyecto: el plugin
-- [PyTorch](https://pytorch.org), [librosa](https://librosa.org) y [uv](https://github.com/astral-sh/uv)
+This project's code is licensed under [GPLv3](LICENSE).
+
+It also uses:
+
+- [Music-Source-Separation-Training](https://github.com/ZFTurbo/Music-Source-Separation-Training) by Roman Solovyev (ZFTurbo), MIT license: the code that runs the models
+- [JUCE](https://juce.com) 7, used here under GPLv3: the plugin
+- [PyTorch](https://pytorch.org), [librosa](https://librosa.org) and [uv](https://github.com/astral-sh/uv)
