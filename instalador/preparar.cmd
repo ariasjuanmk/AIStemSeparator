@@ -1,8 +1,8 @@
 @echo off
 chcp 65001 >nul
-title AI Stems Separator - primera preparacion
+title AI Stem Separator - primera preparacion
 echo.
-echo   AI Stems Separator
+echo   AI Stem Separator
 echo   Primera vez: se descarga lo necesario para usar tu placa de video.
 echo   Son unos 3 GB. Podes seguir usando la compu; no cierres esta ventana.
 echo.

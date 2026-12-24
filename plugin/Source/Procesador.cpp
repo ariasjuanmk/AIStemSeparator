@@ -75,7 +75,7 @@ void Procesador::armar()
     if (frecuencia <= 0)
         return;
 
-    auto carpeta = juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("AI Stems Separator/Grabaciones");
+    auto carpeta = juce::File::getSpecialLocation (juce::File::userMusicDirectory).getChildFile ("AI Stem Separator/Grabaciones");
     carpeta.createDirectory();
     archivoGrabado = carpeta.getChildFile (juce::Time::getCurrentTime().formatted ("Grabacion %Y-%m-%d %H-%M-%S.wav"));
 

@@ -20,15 +20,15 @@ jobs:
       - name: Plugin
         run: |
           cmake -G Ninja -S plugin -B compilado -DCMAKE_TOOLCHAIN_FILE=$PWD/plugin/mingw/windows.cmake -DCMAKE_BUILD_TYPE=Release
-          cmake --build compilado --target AIStemsSeparator_VST3
+          cmake --build compilado --target AIStemSeparator_VST3
       - name: Instalador
         run: |
           VERSION=${GITHUB_REF_NAME#v}; case "$VERSION" in [0-9]*.[0-9]*.[0-9]*) ;; *) VERSION=1.0.0 ;; esac
-          instalador/armar.sh "$PWD/compilado" "$PWD/uv/uv.exe" "$VERSION" "$PWD/AI_Stems_Separator_Instalador.exe"
+          instalador/armar.sh "$PWD/compilado" "$PWD/uv/uv.exe" "$VERSION" "$PWD/AI_Stem_Separator_Instalador.exe"
       - uses: actions/upload-artifact@v4
         with:
           name: instalador
-          path: AI_Stems_Separator_Instalador.exe
+          path: AI_Stem_Separator_Instalador.exe
   probar:
     needs: armar
     runs-on: windows-latest
@@ -39,10 +39,17 @@ jobs:
       - name: Instalar y validar el plugin
         shell: pwsh
         run: |
-          Start-Process -Wait .\AI_Stems_Separator_Instalador.exe -ArgumentList '/S'
-          $vst = 'C:\Program Files\Common Files\VST3\AI Stems Separator.vst3'
+          # Simula una instalación con el nombre anterior, en plural: tiene que quitarla
+          $viejo = 'AI Stems Separator'
+          $rastros = "C:\Program Files\$viejo\motor", "C:\Program Files\Common Files\VST3\$viejo.vst3\Contents"
+          $rastros | ForEach-Object { New-Item -ItemType Directory -Force $_ | Out-Null; Set-Content "$_\x.txt" x }
+          $clave = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\AIStemsSeparator'
+          New-Item -Force $clave | Out-Null; Set-ItemProperty $clave UninstallString 'x'
+          Start-Process -Wait .\AI_Stem_Separator_Instalador.exe -ArgumentList '/S'
+          $vst = 'C:\Program Files\Common Files\VST3\AI Stem Separator.vst3'
           if (!(Test-Path $vst)) { throw 'No se instaló el plugin' }
-          if (!(Test-Path 'C:\Program Files\AI Stems Separator\AI Stems Separator.exe')) { throw 'No se instaló la aplicación' }
+          if (!(Test-Path 'C:\Program Files\AI Stem Separator\AI Stem Separator.exe')) { throw 'No se instaló la aplicación' }
+          if ((Test-Path "C:\Program Files\$viejo") -or (Test-Path "C:\Program Files\Common Files\VST3\$viejo.vst3") -or (Test-Path $clave)) { throw 'Quedaron restos de la versión anterior' }
           Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pv.zip
           Expand-Archive pv.zip pv
           $p = Start-Process -Wait -PassThru -NoNewWindow .\pv\pluginval.exe -ArgumentList '--strictness-level 5 --validate-in-process --validate', "`"$vst`""
@@ -56,6 +63,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: instalador
-      - run: gh release create "$GITHUB_REF_NAME" AI_Stems_Separator_Instalador.exe --repo "$GITHUB_REPOSITORY" --title "AI Stems Separator $GITHUB_REF_NAME" --prerelease --notes-file instalador/NOTAS.md
+      - run: gh release create "$GITHUB_REF_NAME" AI_Stem_Separator_Instalador.exe --repo "$GITHUB_REPOSITORY" --title "AI Stem Separator $GITHUB_REF_NAME" --prerelease --notes-file instalador/NOTAS.md
         env:
           GH_TOKEN: ${{ github.token }}

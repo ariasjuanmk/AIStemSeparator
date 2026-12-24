@@ -2,8 +2,8 @@
 Unicode true
 !include MUI2.nsh
 !include x64.nsh
-!define NOMBRE "AI Stems Separator"
-!define REG_DESINSTALAR "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIStemsSeparator"
+!define NOMBRE "AI Stem Separator"
+!define REG_DESINSTALAR "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIStemSeparator"
 
 Name "${NOMBRE}"
 OutFile "${SALIDA}"
@@ -53,6 +53,19 @@ FunctionEnd
 Section "Aplicación (necesaria)" sec_app
   SectionIn RO
   SetShellVarContext all
+  ; Quita la versión que se llamaba en plural. Los modelos y los stems no se tocan
+  !define VIEJO "AI Stems Separator"
+  ReadRegStr $0 HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIStemsSeparator" "UninstallString"
+  ${If} $0 != ""
+    Delete "$SMPROGRAMS\${VIEJO}.lnk"
+    Delete "$DESKTOP\${VIEJO}.lnk"
+    RMDir /r "$COMMONFILES64\VST3\${VIEJO}.vst3"
+    RMDir /r "$PROGRAMFILES64\${VIEJO}\motor"
+    Delete "$PROGRAMFILES64\${VIEJO}\*.*"
+    RMDir "$PROGRAMFILES64\${VIEJO}"
+    DeleteRegKey HKLM "Software\AIStemsSeparator"
+    DeleteRegKey HKLM "Software\Microsoft\Windows\CurrentVersion\Uninstall\AIStemsSeparator"
+  ${EndIf}
   SetOutPath "$INSTDIR"
   File "${ARMADO}\${NOMBRE}.exe"
   File "${ARMADO}\uv.exe"
@@ -63,7 +76,7 @@ Section "Aplicación (necesaria)" sec_app
   File "${ARMADO}\motor\*.*"
   SetOutPath "$INSTDIR"
   CreateShortcut "$SMPROGRAMS\${NOMBRE}.lnk" "$INSTDIR\${NOMBRE}.exe"
-  WriteRegStr HKLM "Software\AIStemsSeparator" "Lanzador" "$INSTDIR\${NOMBRE}.exe"
+  WriteRegStr HKLM "Software\AIStemSeparator" "Lanzador" "$INSTDIR\${NOMBRE}.exe"
   WriteUninstaller "$INSTDIR\Desinstalar.exe"
   WriteRegStr HKLM "${REG_DESINSTALAR}" "DisplayName" "${NOMBRE}"
   WriteRegStr HKLM "${REG_DESINSTALAR}" "DisplayVersion" "${VERSION}"
@@ -106,10 +119,10 @@ Section "Uninstall"
   Delete "$INSTDIR\LICENSE"
   Delete "$INSTDIR\Desinstalar.exe"
   RMDir "$INSTDIR"
-  DeleteRegKey HKLM "Software\AIStemsSeparator"
+  DeleteRegKey HKLM "Software\AIStemSeparator"
   DeleteRegKey HKLM "${REG_DESINSTALAR}"
   SetShellVarContext current
   MessageBox MB_YESNO|MB_ICONQUESTION "¿Borrar también los modelos y el motor descargados (varios GB)?$\r$\n$\r$\nTus stems en la carpeta Música no se tocan." /SD IDNO IDNO fin
-    RMDir /r "$LOCALAPPDATA\AIStemsSeparator"
+    RMDir /r "$LOCALAPPDATA\AIStemSeparator"
   fin:
 SectionEnd

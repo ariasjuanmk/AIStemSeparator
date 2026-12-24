@@ -10,8 +10,8 @@ The interface is currently in Spanish. Button names below are shown as they appe
 
 ## Installation
 
-1. Download `AI_Stems_Separator_Instalador.exe` from [Releases](https://github.com/ariasjuanmk/AIStemsSeparator/releases) and run it with your DAW closed.
-2. Open **AI Stems Separator**. The first launch downloads about 3 GB (Python and PyTorch). Models are downloaded as you use them.
+1. Download `AI_Stem_Separator_Instalador.exe` from [Releases](https://github.com/ariasjuanmk/AIStemSeparator/releases) and run it with your DAW closed.
+2. Open **AI Stem Separator**. The first launch downloads about 3 GB (Python and PyTorch). Models are downloaded as you use them.
 
 Requires 64-bit Windows. It also runs without an NVIDIA card, using the processor, but that can take hours.
 
@@ -38,8 +38,8 @@ The plugin uses the application's engine, so the application must be installed.
 
 ## Where files are stored
 
-- Stems: `Music\AI Stems Separator`
-- Models, engine and error log: `%LOCALAPPDATA%\AIStemsSeparator`
+- Stems: `Music\AI Stem Separator`
+- Models, engine and error log: `%LOCALAPPDATA%\AIStemSeparator`
 
 ## Privacy
 

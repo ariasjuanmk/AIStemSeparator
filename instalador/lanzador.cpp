@@ -5,7 +5,7 @@
 #include <shlobj.h>
 #include <string>
 
-static const wchar_t* TITULO = L"AI Stems Separator";
+static const wchar_t* TITULO = L"AI Stem Separator";
 
 static bool existe (const std::wstring& r)  { return GetFileAttributesW (r.c_str()) != INVALID_FILE_ATTRIBUTES; }
 
@@ -38,13 +38,18 @@ int WINAPI wWinMain (HINSTANCE, HINSTANCE, PWSTR argumentos, int)
     PWSTR local = nullptr;
     if (FAILED (SHGetKnownFolderPath (FOLDERID_LocalAppData, KF_FLAG_CREATE, nullptr, &local)))
         return 1;
-    const std::wstring datos = std::wstring (local) + L"\\AIStemsSeparator";
+    const std::wstring datos = std::wstring (local) + L"\\AIStemSeparator";
+    // Hasta la primera versión la carpeta se llamaba en plural. Se conservan los modelos y lo ya descargado;
+    // sin la marca, la preparación solo rehace los enlaces de Python a la carpeta nueva.
+    const std::wstring anterior = std::wstring (local) + L"\\AIStemsSeparator";
+    if (! existe (datos) && existe (anterior) && MoveFileW (anterior.c_str(), datos.c_str()))
+        DeleteFileW ((datos + L"\\env\\listo-1.txt").c_str());
     CoTaskMemFree (local);
     CreateDirectoryW (datos.c_str(), nullptr);
     SetEnvironmentVariableW (L"AISTEMS_DATOS", datos.c_str());
 
     // Una sola preparación a la vez, aunque se abran la aplicación y el plugin juntos
-    HANDLE turno = CreateMutexW (nullptr, FALSE, L"AIStemsSeparator-preparacion");
+    HANDLE turno = CreateMutexW (nullptr, FALSE, L"AIStemSeparator-preparacion");
     WaitForSingleObject (turno, INFINITE);
     const std::wstring marca = datos + L"\\env\\listo-1.txt";
     DWORD codigo = 0;

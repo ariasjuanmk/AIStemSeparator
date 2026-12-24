@@ -19,7 +19,7 @@ import motor
 BASE = Path(__file__).resolve().parent
 DATOS = motor.DATOS
 INSTALADO = DATOS != BASE
-RESULTADOS = Path.home() / "Music" / "AI Stems Separator" if INSTALADO else BASE / "Resultados"
+RESULTADOS = Path.home() / "Music" / "AI Stem Separator" if INSTALADO else BASE / "Resultados"
 CLAVE = DATOS / "clave_mvsep.txt"
 PUERTO = 8791
 DIRECCION = f"http://127.0.0.1:{PUERTO}"

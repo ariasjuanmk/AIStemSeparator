@@ -262,7 +262,7 @@ Ventana::Ventana (Procesador& pr) : AudioProcessorEditor (pr), p (pr)
     tarjetas = std::make_unique<Tarjetas> (*this);
     pistas = std::make_unique<Pistas> (*this);
 
-    titulo.setText ("AI Stems Separator", juce::dontSendNotification);
+    titulo.setText ("AI Stem Separator", juce::dontSendNotification);
     titulo.setFont (juce::Font (18.0f, juce::Font::bold));
     conexion.setFont (juce::Font (14.0f));
     archivo.setFont (juce::Font (16.0f));
@@ -384,7 +384,7 @@ void Ventana::actualizar()
     // Conexión
     conexion.setText (e.conectado ? (e.placa.isEmpty() ? juce::String ("Motor listo, sin placa NVIDIA") : "Motor listo: " + e.placa)
                       : e.arrancando ? u ("Encendiendo el motor")
-                      : p.motor.instalado() ? "Motor apagado" : u ("Instalá la aplicación AI Stems Separator"),
+                      : p.motor.instalado() ? "Motor apagado" : u ("Instalá la aplicación AI Stem Separator"),
                       juce::dontSendNotification);
     conexion.setColour (juce::Label::textColourId, e.conectado ? verde : suave);
     encender.setButtonText ("Encender motor");

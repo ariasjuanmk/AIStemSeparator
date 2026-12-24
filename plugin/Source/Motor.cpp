@@ -8,8 +8,8 @@ Motor::~Motor()                                    { signalThreadShouldExit(); n
 juce::File Motor::lanzador()
 {
    #if JUCE_WINDOWS
-    return juce::File (juce::WindowsRegistry::getValue ("HKEY_LOCAL_MACHINE\\Software\\AIStemsSeparator\\Lanzador",
-                                                       "C:\\Program Files\\AI Stems Separator\\AI Stems Separator.exe"));
+    return juce::File (juce::WindowsRegistry::getValue ("HKEY_LOCAL_MACHINE\\Software\\AIStemSeparator\\Lanzador",
+                                                       "C:\\Program Files\\AI Stem Separator\\AI Stem Separator.exe"));
    #else
     return juce::File (juce::SystemStats::getEnvironmentVariable ("AISTEMS_LANZADOR", "/no-instalado"));
    #endif
